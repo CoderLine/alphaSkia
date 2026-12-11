@@ -3,6 +3,7 @@
 
 #include <climits>
 #include <cmath>
+#include <cstdio>
 #include <codecvt>
 #include <fstream>
 #include <iostream>
@@ -537,6 +538,27 @@ namespace
         }
     }
 
+    // Text symbols which are not in the families come from an installed font that has them. Skia's emoji
+    // classification decides whether only the color emoji font is asked, which lacks them.
+    void test_symbol_fallback_draws_glyph(const TextStyle &style, float font_size)
+    {
+        // unassigned code point, no font has a glyph for it
+        auto missing_glyph = rasterize_text(u"\u0378", style, font_size, 1, 10, 40, alphaskia_text_align_left, alphaskia_text_baseline_alphabetic);
+        // flat, natural, sharp, black star, check mark
+        for (char16_t symbol : {u'\u266D', u'\u266E', u'\u266F', u'\u2605', u'\u2713'})
+        {
+            char name[32];
+            std::snprintf(name, sizeof(name), "symbol U+%04X", static_cast<unsigned>(symbol));
+            auto actual = rasterize_text(std::u16string(1, symbol), style, font_size, 1, 10, 40, alphaskia_text_align_left, alphaskia_text_baseline_alphabetic);
+            const bool drawn = actual.max_alpha_difference(missing_glyph) > alpha_tolerance;
+            check(drawn, std::string(name) + " drawn as the missing glyph (" + style.name + ")");
+            if (!drawn)
+            {
+                save_failure(name, actual, &missing_glyph);
+            }
+        }
+    }
+
     // Families which are not available are skipped when determining the first available font.
     void test_unavailable_family_is_skipped(const TextStyle &style, const TextStyle &with_missing_family, float font_size)
     {
@@ -779,6 +801,9 @@ bool text_rendering_test(const std::filesystem::path &overview_output_file)
 
     std::cout << "  system fonts" << std::endl;
     test_system_font_is_available(system);
+
+    std::cout << "  symbol fallback" << std::endl;
+    test_symbol_fallback_draws_glyph(styles[3], 24);
 
     std::cout << "  registered fonts by name" << std::endl;
     test_registered_font_is_found_by_name();
