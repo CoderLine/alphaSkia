@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using JetBrains.Annotations;
-using Nuke.Common;
-using Nuke.Common.IO;
-using Nuke.Common.Tooling;
-using Nuke.Common.Utilities.Collections;
+using Fallout.Common;
+using Fallout.Common.IO;
+using Fallout.Common.Tooling;
+using Fallout.Common.Utilities.Collections;
 using Serilog;
-using static Nuke.Common.EnvironmentInfo;
+using static Fallout.Common.EnvironmentInfo;
 
 partial class Build
 {

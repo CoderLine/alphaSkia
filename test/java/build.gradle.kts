@@ -4,7 +4,7 @@ plugins {
     id("idea")
 }
 
-// do not inline (updated dynamically via Nuke)
+// do not inline (updated dynamically via Fallout)
 var libVersion = "4.1.157"
 
 group = "alphaTab.alphaSkia"

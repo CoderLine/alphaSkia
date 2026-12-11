@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Nuke.Common;
-using Nuke.Common.IO;
+using Fallout.Common;
+using Fallout.Common.IO;
 using Serilog;
-using static Nuke.Common.EnvironmentInfo;
+using static Fallout.Common.EnvironmentInfo;
 
 static class VersionInfo
 {
@@ -19,12 +19,12 @@ static class VersionInfo
 
     static int LoadSkiaVersion()
     {
-        if (NukeBuild.RootDirectory == null)
+        if (FalloutBuild.RootDirectory == null)
         {
-            throw new InvalidOperationException("Cannot load skia version before Nuke is initialized");
+            throw new InvalidOperationException("Cannot load skia version before Fallout is initialized");
         }
 
-        var submodulesContent = NukeBuild.RootDirectory / ".gitmodules";
+        var submodulesContent = FalloutBuild.RootDirectory / ".gitmodules";
         var text = submodulesContent.ReadAllText();
         const string marker = "branch = chrome/m";
         var startOfMarker = text.IndexOf(marker, StringComparison.Ordinal);
@@ -82,7 +82,7 @@ static class VersionInfo
     public const string OrgUrl = "https://github.com/CoderLine";
 }
 
-partial class Build : NukeBuild
+partial class Build : FalloutBuild
 {
     // Path handling
     static readonly string ExeExtension = OperatingSystem.IsWindows() ? ".exe" : "";

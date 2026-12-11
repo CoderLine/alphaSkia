@@ -80,7 +80,7 @@ export class MusicSheetRenderTest {
 
 
     #findRepositoryRoot(dir: string): string {
-        if (fs.existsSync(path.join(dir, '.nuke'))) {
+        if (fs.existsSync(path.join(dir, '.fallout'))) {
             return dir;
         }
 

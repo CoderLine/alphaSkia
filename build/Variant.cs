@@ -1,5 +1,5 @@
-﻿using System.ComponentModel;
-using Nuke.Common.Tooling;
+using System.ComponentModel;
+using Fallout.Common.Tooling;
 
 [TypeConverter(typeof(TypeConverter<Variant>))]
 public class Variant : Enumeration

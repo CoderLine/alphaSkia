@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Nuke.Common;
-using Nuke.Common.IO;
-using Nuke.Common.Tooling;
+using Fallout.Common;
+using Fallout.Common.IO;
+using Fallout.Common.Tooling;
 
 partial class Build
 {
@@ -38,7 +38,7 @@ partial class Build
                 installDependencies.AppendLine($"echo Adding Arch {linuxArch}");
                 installDependencies.AppendLine($"dpkg --add-architecture {linuxArch}");
 
-                // NOTE: This happens within Nuke, not in the shell script
+                // NOTE: This happens within Fallout, not in the shell script
                 // https://github.com/actions/runner-images/issues/10901
                 var ubuntu24Sources = TemporaryDirectory / "ubuntu.sources";
                 ubuntu24Sources.WriteAllText(

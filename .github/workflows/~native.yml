@@ -54,10 +54,10 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Fetching Pre-Built Nuke
+      - name: Fetching Pre-Built Fallout
         uses: actions/download-artifact@v8
         with:
-          name: nuke
+          name: fallout
           path: build/bin/Debug/publish/
 
       # on Linux runners the build installs ccache with its other packages

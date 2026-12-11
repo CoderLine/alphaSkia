@@ -4,7 +4,7 @@ public static class Program
 {
     private static string FindRepositoryRoot(string current)
     {
-        if (Directory.Exists(Path.Combine(current, ".nuke")))
+        if (Directory.Exists(Path.Combine(current, ".fallout")))
         {
             return current;
         }

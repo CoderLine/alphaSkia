@@ -11,7 +11,7 @@ import { robustnessTest } from './RobustnessTest';
 
 
 function findRepositoryRoot(current: string): string {
-    if (fs.existsSync(path.join(current, ".nuke"))) {
+    if (fs.existsSync(path.join(current, ".fallout"))) {
         return current;
     }
 

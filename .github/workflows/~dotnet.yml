@@ -19,7 +19,7 @@ jobs:
     - uses: actions/checkout@v6
     - uses: actions/download-artifact@v8
       with:
-        name: nuke
+        name: fallout
         path: build/bin/Debug/publish/
     - uses: actions/download-artifact@v8
       with:
@@ -58,7 +58,7 @@ jobs:
     - uses: actions/checkout@v6
     - uses: actions/download-artifact@v8
       with:
-        name: nuke
+        name: fallout
         path: build/bin/Debug/publish/
     - uses: actions/download-artifact@v8
       with:
