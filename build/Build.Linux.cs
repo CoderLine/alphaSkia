@@ -142,6 +142,17 @@ partial class Build
             packages.Add($"freeglut3-dev{linuxArchSuffix}");
 
             installDependencies.AppendLine("apt-get update");
+            if (!string.IsNullOrEmpty(linuxArch))
+            {
+                // The gcc runtime is Multi-Arch: same, host and target need the same version. archive.ubuntu.com and
+                // ports.ubuntu.com publish updates at different times, so the newest version both offer is pinned.
+                installDependencies.AppendLine(
+                    $$"""
+                      gcc_source=$(dpkg-query -W -f='${source:Package}' libgcc-s1)
+                      gcc_version=$( (apt-cache madison libgcc-s1:amd64 | awk '{print $3}' | sort -u; apt-cache madison libgcc-s1:{{linuxArch}} | awk '{print $3}' | sort -u) | sort | uniq -d | sort -V | tail -1)
+                      printf 'Package: src:%s:any\nPin: version %s\nPin-Priority: 1001\n' "$gcc_source" "$gcc_version" > /etc/apt/preferences.d/alphaskia-gcc-runtime
+                      """);
+            }
             installDependencies.AppendLine($"apt-get install -y {string.Join(" ", packages)}");
             
             var scriptFile = TemporaryDirectory / "install_dependencies.sh";
