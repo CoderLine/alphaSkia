@@ -60,7 +60,6 @@ partial class Build
             RemoveSkiaFilePatch(SkiaPath / "BUILD.gn", "Build");
 
             PatchSkiaToolchain();
-            PatchLlvm();
         });
 
     static void RemoveSkiaFilePatch(AbsolutePath file, string patchName)
@@ -195,7 +194,7 @@ partial class Build
                         NativeWriteVersionInfoHeader(variant);
                         var output = AlphaSkiaRcObjDir / $"{GetAlphaSkiaLibName(variant)}.rc.obj";
                         const int utf8CodePage = 65001;
-                        ToolResolver.GetTool((AbsolutePath)LlvmHome / "bin" / "llvm-rc.exe")(
+                        ToolResolver.GetTool(WindowsLlvmHome / "bin" / "llvm-rc.exe")(
                             $"/FO {output} {input} /D RC_INVOKED /C {utf8CodePage}",
                             workingDirectory: SkiaPath);
                     }
