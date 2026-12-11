@@ -32,17 +32,42 @@ partial class Build
         }
     }
 
+    /// <summary>
+    /// LLVM_HOME, otherwise the Clang of the Visual Studio installation: the MSVC standard library supports only the
+    /// Clang versions shipped with it.
+    /// </summary>
+    AbsolutePath WindowsLlvmHome
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(LlvmHome))
+            {
+                return LlvmHome;
+            }
+
+            var vsInstall = VsInstall;
+            if (string.IsNullOrEmpty(vsInstall))
+            {
+                return null;
+            }
+
+            return (AbsolutePath)vsInstall / "VC" / "Tools" / "Llvm" /
+                   (Architecture.Current == Architecture.Arm64 ? "ARM64" : "x64");
+        }
+    }
+
     void SetClangWindows(Dictionary<string, string> gnArgs)
     {
         if(TargetOs == TargetOperatingSystem.Windows)
         {
-            if (!string.IsNullOrEmpty(LlvmHome))
+            var llvmHome = WindowsLlvmHome;
+            if (llvmHome != null)
             {
-                gnArgs["clang_win"] = LlvmHome;
+                gnArgs["clang_win"] = llvmHome;
 
                 // there is a problem in the BUILDCONFIG.gn of Skia looking for a version number like 16.0.0
                 // but with the installation on windows it is simply 16. 
-                var version = ((AbsolutePath)LlvmHome) / "lib" / "clang";
+                var version = llvmHome / "lib" / "clang";
                 var newestVersion = version.GetDirectories().MaxBy(d => d.Name);
                 if (!string.IsNullOrEmpty(newestVersion))
                 {

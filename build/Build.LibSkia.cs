@@ -204,7 +204,6 @@ partial class Build
 
             PatchSkiaToolchain();
             PatchCpuFeaturesTarget();
-            PatchLlvm();
         });
 
     /// <summary>
