@@ -4,11 +4,11 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using JetBrains.Annotations;
-using Nuke.Common;
-using Nuke.Common.IO;
-using Nuke.Common.Tooling;
+using Fallout.Common;
+using Fallout.Common.IO;
+using Fallout.Common.Tooling;
 using Serilog;
-using static Nuke.Common.EnvironmentInfo;
+using static Fallout.Common.EnvironmentInfo;
 
 partial class Build
 {

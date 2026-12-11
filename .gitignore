@@ -722,3 +722,4 @@ fabric.properties
 /lib/node/*/*.tgz
 /lib/dotnet/Version.props
 /test/test-outputs
+/.fallout/temp

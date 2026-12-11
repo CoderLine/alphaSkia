@@ -11,7 +11,7 @@ import java.util.*;
 
 public class Main {
     private static Path findRepositoryRoot(Path current) {
-        if (current.resolve(".nuke").toFile().exists()) {
+        if (current.resolve(".fallout").toFile().exists()) {
             return current;
         }
 

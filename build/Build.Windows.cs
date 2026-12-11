@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Nuke.Common.IO;
-using Nuke.Common.Tooling;
+using Fallout.Common.IO;
+using Fallout.Common.Tooling;
 
 partial class Build
 {

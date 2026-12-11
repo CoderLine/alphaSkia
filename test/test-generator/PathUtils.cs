@@ -17,7 +17,7 @@ public class PathUtils
     
     private static string? FindRootDirectory(string current)
     {
-        if (Directory.Exists(Path.Combine(current, ".nuke")))
+        if (Directory.Exists(Path.Combine(current, ".fallout")))
         {
             return current;
         }

@@ -22,7 +22,7 @@ const double tolerance_percent = 1;
 
 std::filesystem::path find_repository_root(std::filesystem::path current, bool &success)
 {
-    if (std::filesystem::exists(current / ".nuke"))
+    if (std::filesystem::exists(current / ".fallout"))
     {
         std::cout << "Repository root found at " << current << std::endl;
         success = true;
