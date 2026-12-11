@@ -41,7 +41,7 @@ jobs:
     uses: ./.github/workflows/~native.yml
     with: 
       is-release-build: ${{ inputs.is-release-build }}
-      runs-on: ubuntu-latest
+      runs-on: ubuntu-24.04
       target-os: linux
       architectures: '[ "x64", "x86", "arm", "arm64" ]'
       variants: '[ "shared" , "jni", "node" ]'
