@@ -1,6 +1,6 @@
 {
   "name": "@coderline/alphaskia",
-  "version": "4.0.157",
+  "version": "4.1.157",
   "description": "A Skia based rendering backend for alphaTab.",
   "module": "./dist/alphaskia.mjs",
   "typings": "./dist/alphaskia.d.ts",
