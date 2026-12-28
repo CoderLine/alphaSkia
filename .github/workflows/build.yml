@@ -7,3 +7,7 @@ jobs:
     with: 
       is-release-build: false
     secrets: inherit
+
+  python:
+    needs: [full_build]
+    uses: ./.github/workflows/~python.yml

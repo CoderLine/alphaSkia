@@ -5,11 +5,16 @@ on:
         type: boolean
         description: Is Release Build
         default: false
+      python-only:
+        type: boolean
+        description: Publish only the Python package, with the native libraries of the last release
+        default: false
 env:
   IS_RELEASE_BUILD: ${{ inputs.is-release-build }}
 
 jobs:
   build:
+    if: ${{ !inputs.python-only }}
     uses: ./.github/workflows/~reusable-full-build.yml
     with: 
       is-release-build: ${{ inputs.is-release-build }}
@@ -102,3 +107,23 @@ jobs:
       - run: npm install -g npm@11
       - run: dotnet build/bin/Debug/publish/_build.dll NodePublish
         shell: bash
+
+  python:
+    if: ${{ inputs.python-only }}
+    uses: ./.github/workflows/~python.yml
+    with:
+      use-released-libraries: true
+
+  # PyPI does not accept uploads from reusable workflows
+  python-publish:
+    runs-on: ubuntu-latest
+    needs: [python]
+    environment: pypi-nightly
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wheels
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
