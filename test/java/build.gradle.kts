@@ -5,7 +5,7 @@ plugins {
 }
 
 // do not inline (updated dynamically via Fallout)
-var libVersion = "4.1.157"
+var libVersion = "4.2.157"
 
 group = "alphaTab.alphaSkia"
 version = libVersion
