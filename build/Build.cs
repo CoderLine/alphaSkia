@@ -215,6 +215,13 @@ partial class Build : FalloutBuild
                     ExistsPolicy.MergeAndOverwriteIfNewer
                 );
             }
+            else if (file.Extension is ".whl")
+            {
+                file.MoveToDirectory(
+                    DistBasePath / "wheels",
+                    ExistsPolicy.MergeAndOverwriteIfNewer
+                );
+            }
         }
     }
 }

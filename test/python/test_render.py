@@ -1,5 +1,4 @@
 import sys
-from collections.abc import Iterator
 from pathlib import Path
 
 import alphatab_render_calls
@@ -12,15 +11,8 @@ OUTPUT = Path(__file__).parents[1] / "test-outputs" / "python"
 SYSTEM = {"win32": "win", "darwin": "macos"}.get(sys.platform, "linux")
 
 
-@pytest.fixture(params=[SYSTEM, "freetype"])
-def reference(request: pytest.FixtureRequest) -> Iterator[str]:
-    if request.param == "freetype":
-        AlphaSkiaCanvas.switch_to_freetype_fonts()
-    yield request.param
-    AlphaSkiaCanvas.switch_to_operating_system_fonts()
-
-
-def test_music_sheet(reference: str) -> None:
+def test_music_sheet(pytestconfig: pytest.Config) -> None:
+    reference = "freetype" if pytestconfig.getoption("--freetype") else SYSTEM
     with AlphaSkiaCanvas() as full_canvas, AlphaSkiaCanvas() as part_canvas:
         full_canvas.begin_render(alphatab_render_calls.total_width, alphatab_render_calls.total_height)
         for draw, bounds in alphatab_render_calls.parts:

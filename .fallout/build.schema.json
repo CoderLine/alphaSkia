@@ -49,6 +49,11 @@
         "NodePublish",
         "NodeTest",
         "PrepareGitHubArtifacts",
+        "Python",
+        "PythonBuild",
+        "PythonPack",
+        "PythonPublish",
+        "PythonTest",
         "SetupDepotTools"
       ]
     },

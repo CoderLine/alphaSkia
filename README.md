@@ -21,9 +21,11 @@ The prerelease labels and tags we use:
     * SemVer: `-alpha.<build counter>` (NuGet and NPM)
     * NPM Tag: `alpha`
     * Maven: `-SNAPSHOT`
+    * PyPI: `a<build counter>`
 * Local Builds (not published anywhere)
     * SemVer: `-local`
     * Maven: `-LOCAL`
+    * PyPI: `+local`
 
 ## Supported platforms
 

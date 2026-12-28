@@ -1,43 +1,44 @@
 on:
   workflow_call:
     inputs:
-      use-released-libraries:
+      # Versioning
+      is-release-build:
         type: boolean
-        description: Whether to package the native libraries of the last release instead of the ones built in this run
-        default: false
+        description: Whether the version is a prerelease or full release
+        required: false
 
-permissions:
-  contents: read
+env:
+  IS_RELEASE_BUILD: ${{ inputs.is-release-build }}
 
 jobs:
   python:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-python@v7
+    - uses: actions/setup-dotnet@v5
       with:
-        python-version: '3.x'
+        dotnet-version: '10'
+    - uses: actions/checkout@v6
     - uses: actions/download-artifact@v8
-      if: ${{ !inputs.use-released-libraries }}
+      with:
+        name: fallout
+        path: build/bin/Debug/publish/
+    - uses: actions/download-artifact@v8
       with:
         pattern: libalphaskia-*-shared
-        path: dist
-        merge-multiple: true
-    - run: lib/python/download-native.sh
-      if: ${{ inputs.use-released-libraries }}
+        path: dist/.organize
+    - id: setup-python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.x'
+    - run: dotnet build/bin/Debug/publish/_build.dll Python
       shell: bash
-    - run: |
-        python -m pip install build==1.6.1 twine==7.0.0
-        for target in win-x64 win-x86 win-arm64 linux-x64 linux-x86 linux-arm linux-arm64 macos-x64 macos-arm64; do
-          ALPHASKIA_TARGET=$target python -m build --wheel --outdir dist/wheels lib/python
-        done
-        python -m twine check --strict dist/wheels/*
-      shell: bash
+      env:
+        PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
     - uses: actions/upload-artifact@v7
       with:
         name: wheels
-        path: dist/wheels/*.whl
-        if-no-files-found: error
+        path: |
+          lib/python/dist/*.whl
   python-test:
     strategy:
       fail-fast: false
@@ -47,19 +48,26 @@ jobs:
     runs-on: ${{ matrix.runs-on }}
     needs: [python]
     steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-python@v7
+    - uses: actions/setup-dotnet@v5
       with:
-        python-version: ${{ matrix.python }}
+        dotnet-version: '10'
+    - uses: actions/checkout@v6
+    - uses: actions/download-artifact@v8
+      with:
+        name: fallout
+        path: build/bin/Debug/publish/
     - uses: actions/download-artifact@v8
       with:
         name: wheels
-        path: dist/wheels
-    - run: |
-        python -m pip install pytest
-        python -m pip install --no-index --find-links dist/wheels --pre alphaskia
-        python -m pytest test/python
+        path: dist/.organize/wheels
+    - id: setup-python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ matrix.python }}
+    - run: dotnet build/bin/Debug/publish/_build.dll PythonTest
       shell: bash
+      env:
+        PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
     - uses: actions/upload-artifact@v7
       if: always()
       with:

@@ -721,5 +721,6 @@ fabric.properties
 /lib/node/**/test-outputs
 /lib/node/*/*.tgz
 /lib/dotnet/Version.props
+/lib/python/version.py
 /test/test-outputs
 /.fallout/temp
