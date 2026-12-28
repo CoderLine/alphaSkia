@@ -1,0 +1,76 @@
+on:
+  workflow_call:
+    inputs:
+      # Versioning
+      is-release-build:
+        type: boolean
+        description: Whether the version is a prerelease or full release
+        required: false
+
+env:
+  IS_RELEASE_BUILD: ${{ inputs.is-release-build }}
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10'
+    - uses: actions/checkout@v6
+    - uses: actions/download-artifact@v8
+      with:
+        name: fallout
+        path: build/bin/Debug/publish/
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: libalphaskia-*-shared
+        path: dist/.organize
+    - id: setup-python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.x'
+    - run: dotnet build/bin/Debug/publish/_build.dll Python
+      shell: bash
+      env:
+        PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
+    - uses: actions/upload-artifact@v7
+      with:
+        name: wheels
+        path: |
+          lib/python/dist/*.whl
+  python-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runs-on: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+        python: ['3.11', '3.x']
+    runs-on: ${{ matrix.runs-on }}
+    needs: [python]
+    steps:
+    - uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: '10'
+    - uses: actions/checkout@v6
+    - uses: actions/download-artifact@v8
+      with:
+        name: fallout
+        path: build/bin/Debug/publish/
+    - uses: actions/download-artifact@v8
+      with:
+        name: wheels
+        path: dist/.organize/wheels
+    - id: setup-python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ matrix.python }}
+    - run: dotnet build/bin/Debug/publish/_build.dll PythonTest
+      shell: bash
+      env:
+        PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: pythontest-${{ matrix.runs-on }}-${{ matrix.python == '3.x' && 'current' || matrix.python }}
+        path: |
+          test/test-outputs/**/*.*

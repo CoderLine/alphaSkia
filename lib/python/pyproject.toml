@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "alphaskia"
+dynamic = ["version", "license", "authors", "urls"]
+description = "Draw shapes, text and images with Skia, through an API similar to the HTML canvas."
+readme = "README.md"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]
+requires-python = ">=3.11"
+keywords = ["skia", "canvas", "2d", "graphics", "text", "png", "alphatab"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Multimedia :: Graphics",
+    "Typing :: Typed",
+]
+
+[tool.hatch.metadata.hooks.custom]
+
+[tool.hatch.build.targets.wheel]
+packages = ["alphaskia"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]

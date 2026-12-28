@@ -62,7 +62,7 @@ static class VersionInfo
         }
     }
 
-    static readonly Version FileVersionBase = new Version(4, 1, 0, 0);
+    static readonly Version FileVersionBase = new Version(4, 2, 0, 0);
 
     #endregion
 
@@ -212,6 +212,13 @@ partial class Build : FalloutBuild
             {
                 file.MoveToDirectory(
                     DistBasePath / "nodetars",
+                    ExistsPolicy.MergeAndOverwriteIfNewer
+                );
+            }
+            else if (file.Extension is ".whl")
+            {
+                file.MoveToDirectory(
+                    DistBasePath / "wheels",
                     ExistsPolicy.MergeAndOverwriteIfNewer
                 );
             }

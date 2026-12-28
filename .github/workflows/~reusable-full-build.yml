@@ -108,3 +108,9 @@ jobs:
     uses: ./.github/workflows/~node.yml
     with:
       is-release-build: ${{ inputs.is-release-build }}
+
+  python:
+    needs: [windows, linux, macos]
+    uses: ./.github/workflows/~python.yml
+    with:
+      is-release-build: ${{ inputs.is-release-build }}
