@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Nodes;
 using JetBrains.Annotations;
 using Fallout.Common;
 using Fallout.Common.IO;
@@ -108,7 +109,23 @@ partial class Build
 
     void PythonWriteVersionInfo()
     {
-        (RootDirectory / "lib" / "python" / "version.py").WriteAllText($"VERSION = \"{PythonVersion}\"\n");
+        // fields of the [project] table, added by lib/python/hatch_build.py
+        var project = new JsonObject
+        {
+            ["version"] = PythonVersion,
+            ["license"] = VersionInfo.LicenseSpdx,
+            ["authors"] = new JsonArray(new JsonObject
+            {
+                ["name"] = VersionInfo.AuthorName
+            }),
+            ["urls"] = new JsonObject
+            {
+                ["Homepage"] = VersionInfo.ProjectUrl,
+                ["Repository"] = VersionInfo.GitUrlHttp,
+                ["Issues"] = VersionInfo.IssuesUrl
+            }
+        };
+        (RootDirectory / "lib" / "python" / "version_info.json").WriteAllText(project.ToJsonString());
     }
 
     [PublicAPI]

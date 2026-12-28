@@ -1,9 +1,16 @@
-"""Adds the native library to the wheel and sets the platform tag, both given by the target PythonPack of the build."""
+"""Adds what the targets PythonBuild and PythonPack of the build provide to the wheel."""
 
+import json
 import os
 from pathlib import Path
 
 from hatchling.builders.hooks.plugin.interface import BuildHookInterface
+from hatchling.metadata.plugin.interface import MetadataHookInterface
+
+
+class VersionInfoHook(MetadataHookInterface):
+    def update(self, metadata):
+        metadata.update(json.loads(Path(self.root, "version_info.json").read_text(encoding="utf-8")))
 
 
 class PlatformWheelHook(BuildHookInterface):

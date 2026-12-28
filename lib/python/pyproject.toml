@@ -4,13 +4,11 @@ build-backend = "hatchling.build"
 
 [project]
 name = "alphaskia"
-dynamic = ["version"]
+dynamic = ["version", "license", "authors", "urls"]
 description = "Draw shapes, text and images with Skia, through an API similar to the HTML canvas."
 readme = "README.md"
-license = "BSD-3-Clause"
 license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]
 requires-python = ">=3.11"
-authors = [{ name = "Daniel Kuschny" }]
 keywords = ["skia", "canvas", "2d", "graphics", "text", "png", "alphatab"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -23,12 +21,7 @@ classifiers = [
     "Typing :: Typed",
 ]
 
-[project.urls]
-Homepage = "https://github.com/CoderLine/alphaSkia"
-Issues = "https://github.com/CoderLine/alphaSkia/issues"
-
-[tool.hatch.version]
-path = "version.py"
+[tool.hatch.metadata.hooks.custom]
 
 [tool.hatch.build.targets.wheel]
 packages = ["alphaskia"]
