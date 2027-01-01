@@ -19,6 +19,13 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 dependencies {
+    constraints {
+        // raises native packages in the dependency tree of an application to the version of this library
+        for (platform in listOf("linux", "windows", "macos", "android")) {
+            api("$group:alphaSkia-$platform:$version")
+        }
+    }
+
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
 }

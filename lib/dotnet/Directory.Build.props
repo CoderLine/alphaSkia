@@ -13,4 +13,13 @@
 		<LibsMustExist Condition=" '$(LibsMustExist)' == '' AND '$(GITHUB_ACTIONS)' == 'true' ">true</LibsMustExist>
 		<DistDirectory>$(MSBuildThisFileDirectory)/../../dist/</DistDirectory>
 	</PropertyGroup>
+
+	<!--
+		Wrapper and native library must have the same version. NuGet cannot request an exact version for a ProjectReference
+		(https://github.com/NuGet/Home/issues/5556), but pack narrows it down to the range of the PackageReference.
+	-->
+	<ItemGroup Condition=" $(MSBuildProjectName.StartsWith('AlphaSkia.Native.')) ">
+		<ProjectReference Include="$(MSBuildThisFileDirectory)AlphaSkia/AlphaSkia.csproj" />
+		<PackageReference Include="AlphaSkia" Version="[$(Version)]" />
+	</ItemGroup>
 </Project>
