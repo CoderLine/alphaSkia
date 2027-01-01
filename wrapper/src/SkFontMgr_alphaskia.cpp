@@ -179,10 +179,12 @@ void SkFontMgr_AlphaSkia::switch_to_freetype_fonts()
 
 void SkFontMgr_AlphaSkia::purge_font_caches()
 {
-    SystemTypefaces released;
+    SystemFamilies releasedFamilies;
+    SystemTypefaces releasedTypefaces;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        released.swap(systemTypefaces_);
+        releasedFamilies.swap(systemFamilies_);
+        releasedTypefaces.swap(systemTypefaces_);
     }
     // after clearing, so FontCollections clearing their caches cannot pick up the released typefaces again
     fontGeneration_.fetch_add(1);
@@ -271,6 +273,26 @@ sk_sp<SkFontStyleSet_Custom> SkFontMgr_AlphaSkia::findRegisteredFamily(const Cur
     return copy;
 }
 
+sk_sp<SkFontStyleSet> SkFontMgr_AlphaSkia::findSystemFamily(const char familyName[]) const
+{
+    const SkString key(familyName);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (auto found = systemFamilies_.find(key))
+        {
+            return *found;
+        }
+    }
+
+    auto family = operatingSystemTypeFontMgr_->matchFamily(familyName);
+    if (family->count() > 0)
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        systemFamilies_.set(key, family);
+    }
+    return family;
+}
+
 int SkFontMgr_AlphaSkia::onCountFamilies() const
 {
     return current().fontMgr->countFamilies();
@@ -295,13 +317,18 @@ sk_sp<SkFontStyleSet> SkFontMgr_AlphaSkia::onMatchFamily(const char familyName[]
         return registered;
     }
 
+    if (!current.systemFontMgr)
+    {
+        return findSystemFamily(familyName);
+    }
+
     auto styleSet = current.fontMgr->matchFamily(familyName);
-    if (!current.systemFontMgr || styleSet->count() > 0)
+    if (styleSet->count() > 0)
     {
         return styleSet;
     }
 
-    auto systemStyleSet = current.systemFontMgr->matchFamily(familyName);
+    auto systemStyleSet = findSystemFamily(familyName);
     if (systemStyleSet->count() == 0)
     {
         return systemStyleSet;

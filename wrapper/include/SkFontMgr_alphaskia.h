@@ -24,7 +24,8 @@ public:
     void switch_to_operating_system_fonts();
     void switch_to_freetype_fonts();
 
-    // Releases the operating system fonts loaded for FreeType mode and Skia's glyph cache. Registered fonts stay.
+    // Releases the operating system families found so far, their fonts loaded for FreeType mode and Skia's glyph cache.
+    // Registered fonts stay.
     // Holders of a FontCollection must clear its caches when font_generation() changes.
     void purge_font_caches();
     uint64_t font_generation() const;
@@ -52,6 +53,7 @@ private:
     friend class SkFontStyleSet_AlphaSkiaSystem;
 
     using FontStyleSets = skia_private::THashMap<SkString, sk_sp<SkFontStyleSet_Custom>>;
+    using SystemFamilies = skia_private::THashMap<SkString, sk_sp<SkFontStyleSet>>;
     using SystemTypefaces = skia_private::THashMap<SkTypefaceID, sk_sp<SkTypeface>>;
 
     struct Current
@@ -64,6 +66,7 @@ private:
 
     Current current() const;
     sk_sp<SkFontStyleSet_Custom> findRegisteredFamily(const Current &current, const char familyName[]) const;
+    sk_sp<SkFontStyleSet> findSystemFamily(const char familyName[]) const;
     void registerTypeface(const Current &current, const sk_sp<SkTypeface> &typeface) const;
     // nullptr if the font data of the typeface cannot be loaded by FreeType
     sk_sp<SkTypeface> toFreeTypeTypeface(const sk_sp<SkTypeface> &systemTypeface) const;
@@ -72,6 +75,10 @@ private:
 
     // guards the members below and the registered style sets
     mutable std::mutex mutex_;
+
+    // Finding a family can take many milliseconds: fontconfig goes through all installed fonts and reads the matching
+    // files. Missing families are not kept, the application can still register them with the operating system.
+    mutable SystemFamilies systemFamilies_;
 
     // FreeType typefaces by the ID of the operating system typeface they were loaded from
     mutable SystemTypefaces systemTypefaces_;
