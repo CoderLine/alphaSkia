@@ -440,11 +440,11 @@ partial class Build
                 packageJson.ReadAllText()
                     .ReplaceRegex(
                         """
-                        "version": "[^"]+"
+                        "(version|@coderline/alphaskia-[^"]+)": "[0-9][^"]*"
                         """,
-                        _ =>
+                        m =>
                             $"""
-                             "version": "{baseVersion}"
+                             "{m.Groups[1].Value}": "{baseVersion}"
                              """
                     )
             );

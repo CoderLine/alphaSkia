@@ -34,9 +34,9 @@
   },
   "homepage": "https://github.com/CoderLine/alphaSkia",
   "optionalDependencies": {
-    "@coderline/alphaskia-linux": "^4.0.0",
-    "@coderline/alphaskia-macos": "^4.0.0",
-    "@coderline/alphaskia-windows": "^4.0.0"
+    "@coderline/alphaskia-linux": "4.2.157",
+    "@coderline/alphaskia-macos": "4.2.157",
+    "@coderline/alphaskia-windows": "4.2.157"
   },
   "devDependencies": {
     "@rollup/plugin-terser": "^0.4.4",

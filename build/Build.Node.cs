@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Encodings.Web;
@@ -159,6 +160,18 @@ partial class Build
                 ["directory"] = RootDirectory.GetRelativePathTo(jsonPath.Parent).ToUnixRelativePath().ToString()
             };
 
+            if (jsonContent["optionalDependencies"] is JsonObject nativePackages)
+            {
+                foreach (var nodePackage in AllNodePackages)
+                {
+                    var packageName = $"@coderline/{nodePackage.Name}";
+                    if (nativePackages.ContainsKey(packageName))
+                    {
+                        nativePackages[packageName] = semVer;
+                    }
+                }
+            }
+
             jsonPath.WriteAllText(jsonContent.ToJsonString(new JsonSerializerOptions
             {
                 WriteIndented = true,
@@ -233,7 +246,11 @@ partial class Build
         .Requires(() => IsGitHubActions)
         .Executes(() =>
         {
-            foreach (var tar in (DistBasePath / "nodetars").GlobFiles("*.tgz"))
+            // npm does not report a missing optional dependency: alphaskia must come after its native packages.
+            // Descending, 'coderline-alphaskia-<os>-<version>' sorts before 'coderline-alphaskia-<version>'.
+            var tars = (DistBasePath / "nodetars").GlobFiles("*.tgz")
+                .OrderByDescending(tar => tar.Name, StringComparer.Ordinal);
+            foreach (var tar in tars)
             {
                 var tag = (IsReleaseBuild) ? "latest" : "alpha";
                 NpmTasks.Npm($"publish {tar} --access public --tag {tag}");
